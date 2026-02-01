@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Prince Website Builder - Pro 👑</title>
+    <link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+    <script src="https://unpkg.com/grapesjs"></script>
+    <script src="https://unpkg.com/grapesjs-preset-webpage"></script>
+    <style>
+        body, html { height: 100%; margin: 0; }
+        .top-bar { background: #1a1a1a; color: gold; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-action { background: gold; border: none; padding: 5px 15px; cursor: pointer; font-weight: bold; margin-left: 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div>PRINCE BUILDER 👑</div>
+        <div>
+            <button class="btn-action" onclick="downloadProject()">حفظ الملف على الجهاز ⬇️</button>
+            <input type="file" id="file-input" style="display:none" onchange="loadProject(event)">
+            <button class="btn-action" onclick="document.getElementById('file-input').click()">فتح ملف قديم ⬆️</button>
+        </div>
+    </div>
+
+    <div id="gjs"></div>
+
+    <script>
+        const editor = grapesjs.init({
+            container: '#gjs',
+            height: 'calc(100vh - 50px)',
+            plugins: ['gjs-preset-webpage'],
+            storageManager: false, // لا نحتاج سيرفر
+        });
+
+        // وظيفة حفظ المشروع كملف نصي
+        function downloadProject() {
+            const data = JSON.stringify(editor.getProjectData());
+            const blob = new Blob([data], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'my-prince-site.json';
+            a.click();
+        }
+
+        // وظيفة قراءة الملف وإعادة التصميم
+        function loadProject(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (res) => {
+                const data = JSON.parse(res.target.result);
+                editor.loadProjectData(data);
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
